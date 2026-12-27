@@ -29,12 +29,12 @@ foreach ($report as $finding) {
 
 - `Scanner::between(string $source, string $target)`: creates a scanner for an upgrade; throws `BlankInputException` for a blank version and `ScannerException` for an invalid version (MAJOR.MINOR) or a target older than the source.
 - `Scanner::scanSource(string $source, string $file = '<source>'): Report`: scans one PHP string. Throws `ScannerException` when the source is too large or too deeply nested.
-- `Scanner::scanPath(string $path): Report`: scans a file or a directory tree of `.php`, `.phtml` and `.inc` files. Unreadable, oversized or unparsable files become `skipped-file` findings.
+- `Scanner::scanPath(string $path): Report`: scans a file or a directory tree of `.php`, `.phtml` and `.inc` files. Unreadable or oversized files become `skipped-file` findings; a file with a syntax error gives a `parse-error` finding.
 - `Scanner::withExcludedDirectories(string ...$names)`: replaces the default skipped directory `vendor`.
 - `Scanner::withMaxSourceBytes(int $bytes)`: changes the 2 MiB source size limit.
 - `Report`: countable and iterable over `Finding` objects, with `forRule()`, `toJson()` and `toText()`. Output is sorted by file, line and rule, and gives identical bytes on every run.
 - `Finding`: fields `rule`, `file`, `line`, `severity`, `certainty` (`certain` or `possible`), `version`, `message`, `suggestion` and `url`.
-- `RuleCatalogue::standard()`: the 19 built-in rules, each with a PHP version, a severity (`removed` or `deprecated`) and a link to the PHP manual or RFC.
+- `RuleCatalogue::standard()`: the 18 built-in rules, each with a PHP version, a severity (`removed` or `deprecated`) and a link to the PHP manual or RFC.
 
 A syntax error gives a `parse-error` finding and the scan continues. Rules that depend on types are reported as `possible`.
 
