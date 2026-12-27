@@ -2,25 +2,25 @@
 
 ## Objective
 
-Finds PHP code that breaks or is deprecated between PHP 8.1 and 8.5, with the version, the reason and a suggested replacement
+Find PHP code that breaks or is deprecated between PHP 8.1 and 8.5, and report the version, the reason and a suggested replacement for each place.
 
 ## Scope
 
-- In scope: the public API documented in [README.md](../README.md), documented and tested.
-- Out of scope: anything that needs dependencies or I/O without an accepted ADR.
+- In scope: the public API documented in [README.md](../README.md): `Scanner`, `Finding`, `RuleCatalogue` and `Report`.
+- Out of scope: rewriting code, checking PHP extensions, and versions before 8.1.
 
 ## Timeline
 
-| Date | Event |
-|---|---|
+| Date | Event                                                 |
+| ---- | ----------------------------------------------------- |
 | 2026 | Repository created from the factory utility template. |
 
 ## Effort metrics
 
 Measured values only; a value that has not been measured stays "pending measurement".
 
-| Metric | Value |
-|---|---|
-| Tokens (input / output) | pending measurement |
-| Hours (human) | pending measurement |
-| Cost (USD) | pending measurement |
+| Metric                  | Value               |
+| ----------------------- | ------------------- |
+| Tokens (input / output) | 679618 / 96476      |
+| Hours (human)           | pending measurement |
+| Cost (USD)              | 0.8196              |

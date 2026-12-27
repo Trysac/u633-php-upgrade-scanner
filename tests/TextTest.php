@@ -4,62 +4,36 @@ declare(strict_types=1);
 
 namespace Trysac\PhpUpgradeScanner\Tests;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Trysac\PhpUpgradeScanner\BlankInputException;
+use Trysac\PhpUpgradeScanner\ScannerException;
 use Trysac\PhpUpgradeScanner\Text;
 
 /**
- * Tests of the public API.
+ * Tests of the text helper.
  *
  * @internal
  */
 final class TextTest extends TestCase
 {
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function examples(): iterable
+    public function testShortTextIsKept(): void
     {
-        yield 'surrounding spaces' => ['  Hello World ', 'hello world'];
-
-        yield 'upper case' => ['ABC', 'abc'];
-
-        yield 'tabs and newlines' => ["\tx\n", 'x'];
+        self::assertSame('abc', Text::excerpt('abc'));
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function blanks(): iterable
+    public function testLongTextIsCutToTheLimit(): void
     {
-        yield 'empty' => [''];
-
-        yield 'spaces' => ['   '];
-
-        yield 'tab and newline' => ["\t\n"];
+        self::assertSame(200, strlen(Text::excerpt(str_repeat('x', 500))));
+        self::assertSame('abc', Text::excerpt('abcdef', 3));
     }
 
-    #[DataProvider('examples')]
-    public function testTrimsAndLowercases(string $input, string $want): void
+    public function testAMultibyteCharacterIsNeverSplit(): void
     {
-        self::assertSame($want, Text::normalize($input));
+        self::assertSame('a', Text::excerpt('a' . "\u{E9}", 2));
     }
 
-    #[DataProvider('blanks')]
-    public function testRejectsBlankInput(string $input): void
+    public function testRejectsALimitBelowOne(): void
     {
-        $this->expectException(BlankInputException::class);
-        $this->expectExceptionMessage('input is blank');
-        Text::normalize($input);
-    }
-
-    public function testTheExceptionKeepsItsMessageAndCause(): void
-    {
-        $cause = new \RuntimeException('cause');
-        $error = new BlankInputException('custom', $cause);
-        self::assertSame('custom', $error->getMessage());
-        self::assertSame($cause, $error->getPrevious());
-        self::assertSame(0, $error->getCode());
+        $this->expectException(ScannerException::class);
+        Text::excerpt('abc', 0);
     }
 }
