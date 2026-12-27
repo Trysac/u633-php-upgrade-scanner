@@ -1,16 +1,14 @@
 # php-upgrade-scanner
 
-> Finds PHP code that breaks or is deprecated between PHP 8.1 and 8.5, with the version, the reason and a suggested replacement Composer package `trysac/u633-php-upgrade-scanner`, namespace `Trysac\PhpUpgradeScanner`, MIT
-> licensed, PHP >= 8.4, standard library only.
+> Finds PHP code that breaks or is deprecated between PHP 8.1 and 8.5, with the version, the reason and a suggested replacement. Composer package `trysac/u633-php-upgrade-scanner`, namespace `Trysac\PhpUpgradeScanner`, MIT licensed, PHP >= 8.4, depends on nikic/php-parser.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [README](README.md): problem, install, usage example, public API
+- [Architecture](docs/ARCHITECTURE.md): classes and behaviour decisions
+- [Testing](docs/TESTING.md): how to run the tests
+- [Security](docs/SECURITY.md): threat model
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history

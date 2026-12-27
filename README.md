@@ -1,52 +1,63 @@
 # php-upgrade-scanner
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/u633-php-upgrade-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u633-php-upgrade-scanner/actions/workflows/ci.yml)
+Moving a project to a newer PHP starts with a list of what will stop working. php-upgrade-scanner reads the syntax tree of PHP code and reports features that were removed or deprecated between two PHP versions, with the place in the code, the PHP version of the change and a suggested replacement. It never rewrites code.
 
-Finds PHP code that breaks or is deprecated between PHP 8.1 and 8.5, with the version, the reason and a suggested replacement
+## Installation
 
-## Problem
+The package is not published yet; install it from the repository:
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
-
-## Install
-
-```sh
-composer require trysac/u633-php-upgrade-scanner
+```bash
+composer config repositories.php-upgrade-scanner vcs https://github.com/Trysac/u633-php-upgrade-scanner
+composer require trysac/u633-php-upgrade-scanner:dev-main
 ```
-
-Until it is published on Packagist, add this repository as a VCS repository in your
-`composer.json` and require a release tag. Requires PHP 8.4 or newer. No dependencies outside the
-PHP standard library.
 
 ## Usage
 
 ```php
 <?php
+require __DIR__ . '/vendor/autoload.php';
 
-declare(strict_types=1);
+use Trysac\PhpUpgradeScanner\Scanner;
 
-use Trysac\PhpUpgradeScanner\Text;
-
-// normalize() trims surrounding whitespace and lower-cases the text.
-$name = Text::normalize('  Hello World '); // 'hello world'
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text::normalize('   '); // throws BlankInputException ('input is blank')
+$report = Scanner::between('8.3', '8.4')->scanSource('<?php function f(int $a = null) {}');
+foreach ($report as $finding) {
+    echo $finding->rule, ' ', $finding->line, ' ', $finding->suggestion, "\n";
+}
 ```
 
-## Documentation
+## Public API
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+- `Scanner::between(string $source, string $target)`: creates a scanner for an upgrade; throws `BlankInputException` for a blank version and `ScannerException` for an invalid version (MAJOR.MINOR) or a target older than the source.
+- `Scanner::scanSource(string $source, string $file = '<source>'): Report`: scans one PHP string. Throws `ScannerException` when the source is too large or too deeply nested.
+- `Scanner::scanPath(string $path): Report`: scans a file or a directory tree of `.php`, `.phtml` and `.inc` files. Unreadable, oversized or unparsable files become `skipped-file` findings.
+- `Scanner::withExcludedDirectories(string ...$names)`: replaces the default skipped directory `vendor`.
+- `Scanner::withMaxSourceBytes(int $bytes)`: changes the 2 MiB source size limit.
+- `Report`: countable and iterable over `Finding` objects, with `forRule()`, `toJson()` and `toText()`. Output is sorted by file, line and rule, and gives identical bytes on every run.
+- `Finding`: fields `rule`, `file`, `line`, `severity`, `certainty` (`certain` or `possible`), `version`, `message`, `suggestion` and `url`.
+- `RuleCatalogue::standard()`: the 19 built-in rules, each with a PHP version, a severity (`removed` or `deprecated`) and a link to the PHP manual or RFC.
+
+A syntax error gives a `parse-error` finding and the scan continues. Rules that depend on types are reported as `possible`.
+
+## Limits
+
+- Source files: 2 MiB by default.
+- Syntax trees: 256 levels.
+- Directory scans: 64 levels and 10000 PHP files.
+- Rules cover PHP 8.1 to 8.5 only. The library does not rewrite code, does not check PHP extensions and does not check versions before 8.1.
+- Errors extend `ScannerException` and carry a stable `errorCode()`.
+
+See [SECURITY.md](docs/SECURITY.md) for the threat model.
 
 ## How to verify
 
-Run `make ci` from the repository root. It runs the same gate as the factory and CI, and it must pass before a pull request.
+```bash
+composer install
+php vendor/bin/phpunit
+php scripts/check.php
+```
 
-## License
+The tests use no network.
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+## Licence
+
+MIT.

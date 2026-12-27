@@ -1,31 +1,25 @@
 # Architecture
 
-## Purpose
+`php-upgrade-scanner` parses PHP with nikic/php-parser and walks the syntax tree once with a single visitor.
 
-`trysac/u633-php-upgrade-scanner` is a small, dependency-free PHP library: Finds PHP code that breaks or is deprecated between PHP 8.1 and 8.5, with the version, the reason and a suggested replacement
+## Components
 
-## Shape
+| Class | Role |
+|---|---|
+| `Scanner` | Public entry point. `between(source, target)` validates the versions, selects the active rules and scans a source string (`scanSource`) or a path (`scanPath`). Immutable. |
+| `RuleCatalogue` / `Rule` | The rules: identifier, PHP version, severity (`removed` or `deprecated`), description and a link to the manual or RFC. |
+| `Finding` | One place where a rule applies, with line, certainty (`certain` or `possible`) and suggestion. |
+| `Report` | Findings sorted by file, line, rule and message; `toJson()` and `toText()` are byte-for-byte deterministic. |
+| `Internal\RuleVisitor` | Applies all active rules in one traversal. |
+| `Internal\ThisWriteCollector` | Finds writes to `$this->name` for the dynamic property rule, without entering nested classes. |
+| `ScannerException` | Base error with a stable `errorCode()`; `BlankInputException` is a subclass. |
 
-```text
-caller code --> namespace Trysac\PhpUpgradeScanner (src/, PSR-4)
-                    |
-                    +-- final classes with static, pure functions; no I/O, no global mutable state
-                    +-- @internal helpers (optional)
-```
+## Behaviour decisions
 
-- **Public API**: every public class, method, constant and property under `src/` that is not
-  marked `@internal`. Internal helpers may change without a major version.
-- **Errors**: invalid input throws an `\InvalidArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`. The library never echoes, exits or changes
-  global state (ini settings, error handlers, the locale).
-- **Side effects**: none. If a feature needs I/O, accept a stream resource, a string or a small
-  interface instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check.php` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- A rule applies when `source < rule version <= target`.
+- Function rules resolve names: `App\utf8_encode()` is not the global function; an unqualified call in a namespace is reported unless the file declares or imports a function of that name.
+- Rules that depend on types (null passed to a built-in, `setAccessible()`) are reported as `possible`.
+- `${name}` interpolation is detected from the file position of the interpolated expression.
+- Dynamic properties are skipped for classes with a parent, `__set` or `#[AllowDynamicProperties]`; classes using traits give `possible`.
+- Limits: 2 MiB per source, 256 tree levels, 64 directory levels, 10000 files. Over-limit files in a directory scan become `skipped-file` findings.
+- Syntax errors become `parse-error` findings; the scan goes on.

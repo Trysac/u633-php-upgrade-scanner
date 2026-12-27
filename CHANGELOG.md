@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add `Scanner`, `Finding`, `RuleCatalogue` and `Report`: scan PHP code for features removed or deprecated between PHP 8.1 and 8.5, with 19 rules, versions, links and suggested replacements.
 - Initial project structure from the factory utility template.
